@@ -14,6 +14,10 @@ Static landing page and app-store handoff page for [bulabus.org.fj](https://bula
 
 Edit the `STORE_URLS` object in `public/app/index.html` when the store listings are available. The page detects iOS and Android phones and redirects only after its platform URL has been replaced with a real listing. Until then, it shows a clear “coming soon” message. Desktop visitors see both store options.
 
+## Telegram
+
+The home page and `/app/` link to the BulaBus Telegram bot at [t.me/BulaBusBot](https://t.me/BulaBusBot), which works today while the store listings are pending. If the bot's username changes, update the `https://t.me/BulaBusBot` links in `public/index.html` and `public/app/index.html`.
+
 ## Local preview
 
 Serve `public/` with any static file server, for example:

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f7f0">
-    <meta name="description" content="Get the BulaBus app for iPhone or Android.">
+    <meta name="description" content="Get the BulaBus app for iPhone or Android, or use BulaBus on Telegram.">
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles.css">
     <title>Get BulaBus</title>
@@ -23,6 +23,9 @@
       .store-card:hover { transform: translateY(-2px); border-color: #9db8aa; }
       .store-card strong { font-size: 12px; }
       .store-card span { color: var(--muted); font-size: 10px; }
+      .telegram-card { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; border-color: #bfe3f3; background: #f2faff; }
+      .telegram-card .tg-icon { grid-row: span 2; width: 30px; height: 30px; fill: #229ed9; }
+      .telegram-card span { color: var(--green); font-weight: 700; }
       .app-home { display: inline-block; margin-top: 27px; color: var(--green); font-size: 11px; font-weight: 700; }
       .app-home span { padding-right: 7px; }
       .app-footer { min-height: 75px; display: flex; align-items: center; justify-content: center; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
@@ -41,11 +44,12 @@
       <img class="app-mark" src="/assets/brand-mark.svg" alt="" width="62" height="62">
       <p class="app-kicker">A little help. A clearer picture.</p>
       <h1>Take BulaBus<br><em>with you.</em></h1>
-      <p class="app-intro">BulaBus is building a community-powered way to make bus journeys easier across Fiji. Pick your phone’s store below.</p>
+      <p class="app-intro">BulaBus is building a community-powered way to make bus journeys easier across Fiji. Pick your phone’s store below, or start right away on Telegram.</p>
       <p class="app-status" id="store-status" role="status" aria-live="polite">Checking your device…</p>
       <div class="store-options" aria-label="Choose your app store">
         <a class="store-card" id="ios-store" href="#ios-store"><strong>App Store</strong><span>For iPhone and iPad · Coming soon</span></a>
         <a class="store-card" id="android-store" href="#android-store"><strong>Google Play</strong><span>For Android · Coming soon</span></a>
+        <a class="store-card telegram-card" href="https://t.me/BulaBusBot"><svg class="tg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 3.6 2.9 10.7c-1.3.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.6c.2.6.4.8.8.8s.6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5ZM9.6 14.2l8.6-7.6c.4-.3-.1-.5-.6-.2L7.5 13.1"/></svg><strong>Telegram</strong><span>Available now · Open @BulaBusBot</span></a>
       </div>
       <a class="app-home" href="/"><span aria-hidden="true">←</span> Back to BulaBus</a>
     </main>
@@ -80,9 +84,9 @@
         status.textContent = 'Opening the ' + (platform === 'ios' ? 'App Store' : 'Google Play') + '…';
         window.location.replace(STORE_URLS[platform]);
       } else if (platform) {
-        status.textContent = 'The ' + (platform === 'ios' ? 'iPhone and iPad' : 'Android') + ' app link will be added here when BulaBus is published.';
+        status.textContent = 'The ' + (platform === 'ios' ? 'iPhone and iPad' : 'Android') + ' app link will be added here when BulaBus is published. Until then, use BulaBus on Telegram.';
       } else {
-        status.textContent = 'Choose your app store. Store links will be ready when BulaBus is published.';
+        status.textContent = 'Store links will be ready when BulaBus is published. You can use BulaBus on Telegram today.';
       }
     </script>
   </body>

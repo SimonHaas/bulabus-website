@@ -46,10 +46,14 @@ h1, h2 { font-family: Manrope, 'DM Sans', sans-serif; letter-spacing: -.065em; }
 h1 { max-width: 590px; margin-bottom: 23px; font-size: clamp(54px, 6vw, 81px); line-height: .99; font-weight: 700; }
 h1 em, h2 em { color: var(--green); font-style: normal; }
 .hero-description { max-width: 440px; margin-bottom: 28px; color: var(--muted); font-size: 16px; line-height: 1.75; }
-.hero-actions { display: flex; align-items: center; gap: 24px; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 24px; min-height: 50px; padding: 0 19px; border-radius: 999px; font-size: 13px; font-weight: 700; transition: transform .2s ease, box-shadow .2s ease; }
 .button:hover { transform: translateY(-2px); box-shadow: 0 9px 20px #102d291c; }
 .button-dark { background: var(--ink); color: white; }
+.button-telegram, .button-telegram-light { gap: 10px; border: 1px solid var(--line); background: white; color: var(--ink); }
+.button-telegram-light { min-height: 46px; border-color: #ffffff38; background: transparent; color: white; }
+.tg-icon { width: 18px; height: 18px; flex: 0 0 18px; fill: #229ed9; }
+.button-telegram-light .tg-icon { fill: white; }
 .text-link { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; font-weight: 700; }
 .text-link span { color: var(--green); font-size: 17px; }
 .availability { display: flex; align-items: center; gap: 10px; margin: 40px 0 0; color: var(--muted); font-size: 10px; font-weight: 600; }
@@ -112,6 +116,7 @@ h2 { margin-bottom: 14px; font-size: clamp(38px, 4.7vw, 58px); line-height: 1.05
 .join-copy h2 em { color: var(--lime); }
 .join-copy > p:not(.eyebrow) { max-width: 430px; margin-bottom: 23px; color: #ffffffad; font-size: 12px; line-height: 1.7; }
 .button-lime { min-height: 46px; background: var(--lime); color: var(--ink); }
+.join-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .join-stamp { position: relative; z-index: 1; width: 245px; height: 245px; margin-right: 3%; }
 .stamp-orbit { position: absolute; inset: 0; border: 1px solid #ffffff38; border-radius: 50%; }
 .orbit-two { inset: 18px; border-style: dashed; }
@@ -154,7 +159,8 @@ h2 { margin-bottom: 14px; font-size: clamp(38px, 4.7vw, 58px); line-height: 1.05
   .eyebrow { margin-bottom: 17px; font-size: 9px; }
   h1 { font-size: clamp(49px, 13vw, 70px); }
   .hero-description { max-width: 440px; font-size: 14px; line-height: 1.7; }
-  .hero-actions { gap: 17px; }
+  .hero-actions { gap: 12px 17px; }
+  .button-telegram, .button-telegram-light { gap: 8px; }
   .button { gap: 16px; min-height: 46px; padding-inline: 16px; font-size: 12px; }
   .text-link { gap: 7px; font-size: 10px; }
   .availability { align-items: flex-start; margin-top: 26px; line-height: 1.5; }
