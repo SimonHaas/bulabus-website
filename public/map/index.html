@@ -50,6 +50,13 @@
       .home { pointer-events: auto; text-decoration: none; }
       .card a { color: var(--green); font-weight: 700; }
       :root.dark .card a { color: #8fd6bf; }
+      .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .action {
+        display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line);
+        background: var(--card); color: var(--ink) !important; font: inherit; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer;
+      }
+      .action[hidden] { display: none; }
+      .action.primary { background: var(--green); border-color: var(--green); color: #fff !important; }
       .maplibregl-ctrl-bottom-right { bottom: calc(var(--bottom-height, 90px)); }
     </style>
   </head>
@@ -65,6 +72,16 @@
 
     <div class="bottom" id="bottom">
       <div class="card" id="details" hidden></div>
+      <div class="card" id="invite" hidden>
+        <h2>No buses on the map right now</h2>
+        <p class="muted">A bus shows up when at least three riders on it share their location. The more people join, the fuller the map gets.</p>
+        <p class="muted" id="invite-telegram-hint" hidden>On a bus? Share your live location in the chat and tap <strong>🚌 I’m on a bus</strong>.</p>
+        <div class="actions">
+          <a class="action primary" id="invite-app" href="/app/">Get the app</a>
+          <a class="action" id="invite-bot" href="https://t.me/BulaBusBot">Use on Telegram</a>
+          <button class="action" id="invite-friend" type="button">Invite a friend</button>
+        </div>
+      </div>
       <div class="card" id="note">
         <p class="muted">Buses are predicted from riders moving together. Nobody’s individual location is shown. Updated every 15 seconds.</p>
         <p class="muted" id="join">More riders sharing means more buses on the map. <a href="/app/">Get the app</a> or <a href="https://t.me/BulaBusBot">use BulaBus on Telegram</a>.</p>
@@ -118,6 +135,37 @@
       const note = document.getElementById('note');
       const bottom = document.getElementById('bottom');
       const locateButton = document.getElementById('locate');
+      const invite = document.getElementById('invite');
+      const inviteFriend = document.getElementById('invite-friend');
+      let loaded = false;
+
+      if (inTelegram) {
+        document.getElementById('invite-app').hidden = true;
+        document.getElementById('invite-bot').hidden = true;
+        document.getElementById('invite-telegram-hint').hidden = false;
+        inviteFriend.classList.add('primary');
+      }
+      const INVITE_TEXT = 'I’m helping build BulaBus, a community-powered live bus map for Fiji. Join me so we can see where the buses are.';
+      inviteFriend.addEventListener('click', async () => {
+        if (inTelegram) {
+          const link = 'https://t.me/BulaBusBot';
+          telegram.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(INVITE_TEXT)}`);
+          return;
+        }
+        const url = 'https://bulabus.org.fj/';
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'BulaBus', text: INVITE_TEXT, url });
+          } catch { /* Cancelled. */ }
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(`${INVITE_TEXT} ${url}`);
+          inviteFriend.textContent = 'Link copied';
+        } catch {
+          location.href = `mailto:?subject=${encodeURIComponent('Join BulaBus')}&body=${encodeURIComponent(`${INVITE_TEXT} ${url}`)}`;
+        }
+      });
 
       const map = new maplibregl.Map({
         container: 'map',
@@ -151,8 +199,10 @@
 
       function showDetails() {
         const p = predictions.find((item) => item.id === selectedId);
+        const empty = loaded && predictions.length === 0;
         details.hidden = !p;
-        note.hidden = Boolean(p);
+        invite.hidden = Boolean(p) || !empty;
+        note.hidden = Boolean(p) || empty;
         if (p) {
           details.replaceChildren();
           const title = document.createElement('h2');
@@ -209,6 +259,7 @@
           });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           predictions = await response.json();
+          loaded = true;
           if (selectedId && !predictions.some((p) => p.id === selectedId)) selectedId = null;
           statusText.textContent =
             predictions.length === 0 ? 'No buses spotted right now' : predictions.length === 1 ? '1 bus spotted' : `${predictions.length} buses spotted`;
