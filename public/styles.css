@@ -33,7 +33,7 @@ a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
 .brand-copy strong { font-family: Manrope, sans-serif; font-size: 13px; line-height: 1; letter-spacing: .13em; font-weight: 800; }
 .brand-copy small { color: var(--muted); font-size: 8px; line-height: 1; font-weight: 700; letter-spacing: .14em; }
 .main-nav { display: flex; align-items: center; gap: 36px; font-size: 13px; font-weight: 600; }
-.main-nav > a:first-child { color: var(--muted); }
+.main-nav > a:not(.nav-cta) { color: var(--muted); }
 .nav-cta { display: inline-flex; align-items: center; gap: 20px; padding: 13px 17px; border-radius: 999px; background: var(--ink); color: white; }
 .nav-cta span, .button span, .footer-app span { font-size: 16px; line-height: .7; }
 

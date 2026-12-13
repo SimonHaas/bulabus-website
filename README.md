@@ -18,9 +18,9 @@ Edit the `STORE_URLS` object in `public/app/index.html` when the store listings 
 
 The home page and `/app/` link to the BulaBus Telegram bot at [t.me/BulaBusBot](https://t.me/BulaBusBot), which works today while the store listings are pending. If the bot's username changes, update the `https://t.me/BulaBusBot` links in `public/index.html` and `public/app/index.html`.
 
-## Telegram Mini App
+## Live bus map
 
-`public/telegram/index.html` is the bus map that the bot opens as a Telegram Mini App, served at [bulabus.org.fj/telegram/](https://bulabus.org.fj/telegram/). It also works in an ordinary browser.
+`public/map/index.html` is the live bus map at [bulabus.org.fj/map/](https://bulabus.org.fj/map/), linked from the home page and `/app/`. The Telegram bot opens the same page as a Mini App. It loads Telegram's `telegram-web-app.js` only when Telegram launched it (launch data in the URL fragment), so ordinary visitors make no request to telegram.org; inside Telegram it follows Telegram's theme and swaps the website links for a hint about the bot's ride button. `public/telegram/` only redirects to `/map/`, keeping the fragment, for Telegram clients that still have the old URL.
 
 - It shows only predicted buses from the `get_current_bus_predictions` database function, refreshed every 15 seconds; nobody's individual location is shown. The rider's own position (📍 button) is drawn on the page only and never sent.
 - It calls Supabase with the project's publishable key, which is safe to ship to browsers.
@@ -34,4 +34,4 @@ Serve `public/` with any static file server, for example:
 python3 -m http.server 8080 --directory public
 ```
 
-Then open `http://localhost:8080`, `http://localhost:8080/app/` or `http://localhost:8080/telegram/`.
+Then open `http://localhost:8080`, `http://localhost:8080/app/` or `http://localhost:8080/map/`.
