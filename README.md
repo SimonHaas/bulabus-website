@@ -18,6 +18,14 @@ Edit the `STORE_URLS` object in `public/app/index.html` when the store listings 
 
 The home page and `/app/` link to the BulaBus Telegram bot at [t.me/BulaBusBot](https://t.me/BulaBusBot), which works today while the store listings are pending. If the bot's username changes, update the `https://t.me/BulaBusBot` links in `public/index.html` and `public/app/index.html`.
 
+## Telegram Mini App
+
+`public/telegram/index.html` is the bus map that the bot opens as a Telegram Mini App, served at [bulabus.org.fj/telegram/](https://bulabus.org.fj/telegram/). It also works in an ordinary browser.
+
+- It shows only predicted buses from the `get_current_bus_predictions` database function, refreshed every 15 seconds; nobody's individual location is shown. The rider's own position (📍 button) is drawn on the page only and never sent.
+- It calls Supabase with the project's publishable key, which is safe to ship to browsers.
+- MapLibre GL is vendored in `public/vendor/maplibre-gl-6.22.0/` (BSD-3-Clause, see its `LICENSE.txt`); map tiles come from OpenFreeMap. To upgrade MapLibre, copy `maplibre-gl.mjs`, `maplibre-gl-worker.mjs`, `maplibre-gl.css` and `LICENSE.txt` from the `maplibre-gl` npm package's `dist/` folder into a new versioned folder and update the paths in the page.
+
 ## Local preview
 
 Serve `public/` with any static file server, for example:
@@ -26,4 +34,4 @@ Serve `public/` with any static file server, for example:
 python3 -m http.server 8080 --directory public
 ```
 
-Then open `http://localhost:8080` or `http://localhost:8080/app/`.
+Then open `http://localhost:8080`, `http://localhost:8080/app/` or `http://localhost:8080/telegram/`.

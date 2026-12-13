@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="description" content="Live map of predicted buses in Fiji, built by BulaBus riders.">
+    <title>BulaBus · Bus map</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/vendor/maplibre-gl-6.22.0/maplibre-gl.css">
+    <!-- Telegram's Mini App API. The page also works in an ordinary browser. -->
+    <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
+    <style>
+      :root {
+        --ink: #122927; --muted: #657774; --paper: #f5f7f0; --card: #ffffff; --line: #e2e9df;
+        --green: #167a63; --orange: #e7863b; --coral: #f2785c;
+        color-scheme: light;
+      }
+      :root.dark { --ink: #f1f5f2; --muted: #a9b8b3; --paper: #13201e; --card: #1c2b28; --line: #2c3d39; }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        overflow: hidden; background: var(--paper); color: var(--ink);
+        font: 14px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      #map { position: fixed; inset: 0; background: #dce8d8; }
+      .top, .bottom { position: fixed; left: 0; right: 0; z-index: 2; display: flex; gap: 8px; padding: 12px; pointer-events: none; }
+      .top { top: 0; align-items: center; padding-top: calc(12px + var(--tg-content-safe-area-inset-top, 0px) + var(--tg-safe-area-inset-top, 0px)); }
+      .bottom { bottom: 0; flex-direction: column; padding-bottom: calc(14px + var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+      .pill, .card, .round { pointer-events: auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(18, 41, 39, .12); }
+      .pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 20px; font-weight: 700; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); }
+      .dot.live { background: var(--green); }
+      .spacer { flex: 1; }
+      .round { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; font-size: 18px; cursor: pointer; padding: 0; }
+      .round[hidden] { display: none; }
+      .card { border-radius: 16px; padding: 12px 14px; }
+      .card h2 { margin: 0; font-size: 16px; }
+      .card p { margin: 3px 0 0; }
+      .muted { color: var(--muted); font-size: 12px; }
+      .bus {
+        position: relative; width: 34px; height: 34px; padding: 0; border-radius: 17px; border: 3px solid #fff; cursor: pointer;
+        background: var(--green); box-shadow: 0 2px 6px rgba(18, 41, 39, .3); font-size: 15px; line-height: 28px;
+      }
+      .bus.selected { background: var(--orange); transform: scale(1.15); }
+      .bus .arrow { position: absolute; left: 0; right: 0; top: -14px; bottom: -14px; color: var(--green); font-size: 10px; line-height: 12px; text-align: center; pointer-events: none; }
+      .me { width: 16px; height: 16px; border-radius: 50%; background: #2f80ed; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(47, 128, 237, .2); }
+      .maplibregl-ctrl-bottom-right { bottom: calc(var(--bottom-height, 90px)); }
+    </style>
+  </head>
+  <body>
+    <div id="map" role="application" aria-label="Map of predicted buses in Fiji"></div>
+
+    <div class="top">
+      <div class="pill" role="status" aria-live="polite"><span class="dot" id="status-dot"></span><span id="status">Looking for buses…</span></div>
+      <span class="spacer"></span>
+      <button class="round" id="locate" type="button" aria-label="Show my position" title="Show my position" hidden>📍</button>
+    </div>
+
+    <div class="bottom" id="bottom">
+      <div class="card" id="details" hidden></div>
+      <div class="card" id="note">
+        <p class="muted">Buses are predicted from riders moving together. Nobody’s individual location is shown. Updated every 15 seconds. On a bus? Tell <strong>@BulaBusBot</strong> with “I’m on a bus”.</p>
+      </div>
+    </div>
+
+    <script type="module">
+      import * as maplibregl from '/vendor/maplibre-gl-6.22.0/maplibre-gl.mjs';
+
+      // Public client configuration: the publishable key only allows what the database grants
+      // anonymous clients, which for predictions is the aggregate RPC below.
+      const SUPABASE_URL = 'https://odbookbmoyjarmmwwhwk.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AMAd5Mx-z1BspnSi0qzr4w_4Qtr5N_S';
+      // Fiji, including the islands east of the 180° meridian; the RPC handles the wrap-around.
+      const FIJI_BOUNDS = { min_latitude: -21.5, min_longitude: 174, max_latitude: -12, max_longitude: -176 };
+      const REFRESH_MS = 15000;
+
+      const telegram = window.Telegram?.WebApp;
+      const inTelegram = Boolean(telegram?.initData);
+      if (telegram) {
+        telegram.ready();
+        telegram.expand();
+        if (telegram.colorScheme === 'dark') document.documentElement.classList.add('dark');
+        try {
+          telegram.setHeaderColor(telegram.colorScheme === 'dark' ? '#13201e' : '#f5f7f0');
+          telegram.setBackgroundColor(telegram.colorScheme === 'dark' ? '#13201e' : '#f5f7f0');
+        } catch { /* Older Telegram clients. */ }
+      }
+
+      const statusText = document.getElementById('status');
+      const statusDot = document.getElementById('status-dot');
+      const details = document.getElementById('details');
+      const note = document.getElementById('note');
+      const bottom = document.getElementById('bottom');
+      const locateButton = document.getElementById('locate');
+
+      const map = new maplibregl.Map({
+        container: 'map',
+        style: 'https://tiles.openfreemap.org/styles/liberty',
+        center: [178.4, -17.6],
+        zoom: 6.2,
+        minZoom: 5,
+        maxZoom: 17,
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchPitch: false,
+        attributionControl: { compact: true },
+      });
+      map.touchZoomRotate.disableRotation();
+
+      let predictions = [];
+      let selectedId = null;
+      let markers = [];
+
+      const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+      const compass = (deg) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+      const confidenceLabel = (c) => (c >= 0.75 ? 'Likely a bus' : c >= 0.6 ? 'Possibly a bus' : 'Uncertain');
+      const age = (iso) => {
+        const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
+        return s < 60 ? `${s} s ago` : `${Math.round(s / 60)} min ago`;
+      };
+
+      function syncBottomHeight() {
+        document.documentElement.style.setProperty('--bottom-height', `${bottom.offsetHeight + 4}px`);
+      }
+
+      function showDetails() {
+        const p = predictions.find((item) => item.id === selectedId);
+        details.hidden = !p;
+        note.hidden = Boolean(p);
+        if (p) {
+          details.replaceChildren();
+          const title = document.createElement('h2');
+          title.textContent = confidenceLabel(p.confidence);
+          const line = document.createElement('p');
+          line.textContent = `Heading ${compass(p.heading_degrees)} at about ${Math.round(p.speed_kmh)} km/h`;
+          const meta = document.createElement('p');
+          meta.className = 'muted';
+          meta.textContent = `Seen ${age(p.observed_at)} · from ${p.rider_count} riders moving together`;
+          details.append(title, line, meta);
+        }
+        syncBottomHeight();
+      }
+
+      function select(id) {
+        if (id !== selectedId) telegram?.HapticFeedback?.selectionChanged();
+        selectedId = id;
+        drawMarkers();
+        showDetails();
+      }
+
+      function drawMarkers() {
+        markers.forEach((marker) => marker.remove());
+        markers = predictions.map((p) => {
+          const element = document.createElement('button');
+          element.type = 'button';
+          element.className = 'bus' + (p.id === selectedId ? ' selected' : '');
+          element.setAttribute('aria-label', `${confidenceLabel(p.confidence)}, heading ${compass(p.heading_degrees)}`);
+          element.style.opacity = String(0.55 + Math.min(1, Math.max(0, p.confidence)) * 0.45);
+          element.textContent = '🚌';
+          const arrow = document.createElement('span');
+          arrow.className = 'arrow';
+          arrow.style.transform = `rotate(${p.heading_degrees}deg)`;
+          arrow.textContent = '▲';
+          element.append(arrow);
+          element.addEventListener('click', (event) => {
+            event.stopPropagation();
+            select(p.id);
+          });
+          return new maplibregl.Marker({ element }).setLngLat([p.longitude, p.latitude]).addTo(map);
+        });
+      }
+
+      map.on('click', () => select(null));
+
+      let timer;
+      async function load() {
+        clearTimeout(timer);
+        try {
+          const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_current_bus_predictions`, {
+            method: 'POST',
+            headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify(FIJI_BOUNDS),
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          predictions = await response.json();
+          if (selectedId && !predictions.some((p) => p.id === selectedId)) selectedId = null;
+          statusText.textContent =
+            predictions.length === 0 ? 'No buses spotted right now' : predictions.length === 1 ? '1 bus spotted' : `${predictions.length} buses spotted`;
+          statusDot.classList.toggle('live', predictions.length > 0);
+          drawMarkers();
+          showDetails();
+        } catch (error) {
+          console.warn('BulaBus could not load bus predictions.', error);
+          statusText.textContent = 'Couldn’t load buses. Retrying…';
+          statusDot.classList.remove('live');
+        }
+        if (!document.hidden) timer = setTimeout(load, REFRESH_MS);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) clearTimeout(timer);
+        else load();
+      });
+      load();
+      syncBottomHeight();
+
+      // The rider's own position is drawn on this page only and never sent anywhere.
+      let meMarker;
+      function showMe(latitude, longitude) {
+        if (!meMarker) {
+          const element = document.createElement('div');
+          element.className = 'me';
+          element.setAttribute('aria-label', 'Your position');
+          meMarker = new maplibregl.Marker({ element });
+        }
+        meMarker.setLngLat([longitude, latitude]).addTo(map);
+        map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), 13) });
+      }
+      function locationFailed() {
+        const message = 'Couldn’t get your position. Check that location is allowed for Telegram.';
+        if (telegram?.showAlert && inTelegram) telegram.showAlert(message);
+        else alert(message);
+      }
+
+      const locationManager = inTelegram ? telegram.LocationManager : null;
+      if (locationManager || navigator.geolocation) {
+        locateButton.hidden = false;
+        if (locationManager) locationManager.init();
+        locateButton.addEventListener('click', () => {
+          if (locationManager?.isInited && locationManager.isLocationAvailable) {
+            locationManager.getLocation((location) => {
+              if (location) showMe(location.latitude, location.longitude);
+              else if (!locationManager.isAccessGranted && locationManager.isAccessRequested) locationManager.openSettings();
+              else locationFailed();
+            });
+          } else if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+              (position) => showMe(position.coords.latitude, position.coords.longitude),
+              locationFailed,
+              { enableHighAccuracy: true, timeout: 15000 },
+            );
+          } else {
+            locationFailed();
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
