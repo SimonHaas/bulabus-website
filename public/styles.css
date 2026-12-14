@@ -210,3 +210,4 @@ h2 { margin-bottom: 14px; font-size: clamp(38px, 4.7vw, 58px); line-height: 1.05
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+.join-beta { color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

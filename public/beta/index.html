@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f0">
+    <meta name="description" content="Sign up to test the BulaBus app for iPhone or Android before it reaches the stores.">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <title>Join the BulaBus beta</title>
+    <style>
+      .beta-page { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; }
+      .beta-main { width: min(100% - 40px, 560px); margin: auto; padding: 60px 0 90px; text-align: center; }
+      .beta-mark { width: 62px; height: 62px; margin: 0 auto 26px; border-radius: 19px; box-shadow: 0 10px 26px #12292719; }
+      .beta-kicker { margin-bottom: 15px; color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+      .beta-main h1 { margin: 0 auto 16px; font-size: clamp(38px, 8vw, 60px); line-height: 1.03; }
+      .beta-main h1 em { color: var(--green); font-style: normal; }
+      .beta-intro { max-width: 440px; margin: 0 auto 32px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+      .beta-form { display: grid; gap: 18px; width: min(100%, 440px); margin: 0 auto; padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: white; text-align: left; }
+      .beta-form label, .beta-form legend { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; }
+      .beta-form .optional { color: var(--muted); font-weight: 500; }
+      .beta-form input[type="email"], .beta-form input[type="text"] { width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; }
+      .beta-form input:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+      .beta-form fieldset { margin: 0; padding: 0; border: 0; }
+      .platforms { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .platforms input { position: absolute; opacity: 0; pointer-events: none; }
+      .platforms label { display: grid; gap: 3px; margin: 0; padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+      .platforms label span { color: var(--muted); font-size: 10px; font-weight: 500; }
+      .platforms input:checked + label { border-color: var(--green); background: #eef7ec; box-shadow: inset 0 0 0 1px var(--green); }
+      .platforms input:focus-visible + label { outline: 2px solid var(--green); outline-offset: 2px; }
+      .beta-form button { width: 100%; justify-content: center; border: 0; cursor: pointer; font: inherit; }
+      .beta-form button[disabled] { opacity: .6; cursor: progress; }
+      .beta-fineprint { margin: 0; color: var(--muted); font-size: 10.5px; line-height: 1.6; }
+      .beta-message { min-height: 1em; margin: 0; font-size: 12px; line-height: 1.5; }
+      .beta-message.error { color: #b5452c; }
+      .beta-done { display: none; width: min(100%, 440px); margin: 0 auto; padding: 30px 26px; border: 1px solid var(--line); border-radius: 18px; background: white; }
+      .beta-done h2 { margin: 0 0 10px; font-size: 24px; }
+      .beta-done p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+      .beta-page.is-done .beta-form { display: none; }
+      .beta-page.is-done .beta-done { display: block; }
+      .beta-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-top: 27px; }
+      .beta-links a { color: var(--green); font-size: 11px; font-weight: 700; }
+      .beta-footer { min-height: 75px; display: flex; align-items: center; justify-content: center; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+      .beta-footer span { padding: 0 4px; color: var(--coral); }
+      @media (max-width: 460px) { .beta-main { padding-top: 40px; } .beta-form { padding: 20px; } }
+    </style>
+  </head>
+  <body class="beta-page">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="BulaBus home">
+        <img src="/assets/brand-mark.svg" alt="" width="42" height="42">
+        <span class="brand-copy"><strong>BULA BUS</strong><small>FIJI, ON THE MOVE</small></span>
+      </a>
+    </header>
+    <main class="beta-main">
+      <img class="beta-mark" src="/assets/brand-mark.svg" alt="" width="62" height="62">
+      <p class="beta-kicker">Beta testers wanted</p>
+      <h1>Ride with us<br><em>before launch.</em></h1>
+      <p class="beta-intro">Try the BulaBus app on your phone before it reaches the stores, and help us make it work for every bus route in Fiji. Leave your email and we’ll send you an invite.</p>
+
+      <form class="beta-form" id="beta-form" novalidate>
+        <div>
+          <label for="beta-email">Email</label>
+          <input id="beta-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com">
+        </div>
+        <div>
+          <label for="beta-name">First name <span class="optional">(optional)</span></label>
+          <input id="beta-name" name="name" type="text" autocomplete="given-name">
+        </div>
+        <fieldset>
+          <legend>Which phone do you use?</legend>
+          <div class="platforms">
+            <input type="radio" id="platform-ios" name="platform" value="iPhone" required>
+            <label for="platform-ios">iPhone<span>Invite via TestFlight</span></label>
+            <input type="radio" id="platform-android" name="platform" value="Android">
+            <label for="platform-android">Android<span>Invite via Google Play</span></label>
+          </div>
+        </fieldset>
+        <button class="button button-dark" type="submit" id="beta-submit">Join the beta <span aria-hidden="true">→</span></button>
+        <p class="beta-message" id="beta-message" role="status" aria-live="polite"></p>
+        <p class="beta-fineprint">We’ll email you to confirm your address, then send your invite and the occasional beta update. No spam, and you can unsubscribe any time. Signups are handled by our email provider, MailerLite.</p>
+      </form>
+
+      <div class="beta-done" id="beta-done" tabindex="-1">
+        <h2>Almost there! 📬</h2>
+        <p>Check your inbox and tap the link in our email to confirm. Once you’re confirmed, we’ll send your beta invite.</p>
+      </div>
+
+      <div class="beta-links">
+        <a href="/"><span aria-hidden="true">←</span> Back to BulaBus</a>
+        <a href="https://t.me/BulaBusBot">Use BulaBus on Telegram today <span aria-hidden="true">→</span></a>
+      </div>
+    </main>
+    <footer class="beta-footer">Made with <span aria-label="love">♥</span> in Fiji</footer>
+    <script>
+      // MailerLite embedded form "BulaBus beta signup" (double opt-in, group "Beta testers").
+      const SUBSCRIBE_URL = 'https://assets.mailerlite.com/jsonp/2867236/forms/206804262168037272/subscribe';
+
+      const page = document.body;
+      const form = document.getElementById('beta-form');
+      const submit = document.getElementById('beta-submit');
+      const message = document.getElementById('beta-message');
+      const done = document.getElementById('beta-done');
+
+      // Preselect the platform from the visitor's device.
+      const ua = navigator.userAgent || '';
+      if (/iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+        document.getElementById('platform-ios').checked = true;
+      } else if (/Android/i.test(ua)) {
+        document.getElementById('platform-android').checked = true;
+      }
+
+      const showError = (text) => {
+        message.textContent = text;
+        message.classList.add('error');
+      };
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        message.textContent = '';
+        message.classList.remove('error');
+
+        const email = form.email.value.trim();
+        const platform = form.platform.value;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showError('Please enter a valid email address.');
+          form.email.focus();
+          return;
+        }
+        if (!platform) {
+          showError('Please choose iPhone or Android.');
+          return;
+        }
+
+        const body = new FormData();
+        body.append('fields[email]', email);
+        if (form.name.value.trim()) body.append('fields[name]', form.name.value.trim());
+        body.append('fields[platform]', platform);
+        body.append('ml-submit', '1');
+        body.append('anticsrf', 'true');
+
+        submit.disabled = true;
+        message.textContent = 'Signing you up…';
+        try {
+          const response = await fetch(SUBSCRIBE_URL, { method: 'POST', body });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || result.success === false) {
+            const badEmail = result.errors && result.errors.fields && result.errors.fields.includes('email');
+            throw new Error(badEmail ? 'That email address doesn’t look right. Please check it and try again.' : 'Something went wrong. Please try again in a moment.');
+          }
+          page.classList.add('is-done');
+          done.focus();
+        } catch (error) {
+          showError(error instanceof TypeError ? 'We couldn’t reach the signup service. Check your connection and try again.' : error.message);
+        } finally {
+          submit.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

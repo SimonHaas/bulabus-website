@@ -35,3 +35,12 @@ python3 -m http.server 8080 --directory public
 ```
 
 Then open `http://localhost:8080`, `http://localhost:8080/app/` or `http://localhost:8080/map/`.
+
+## Beta signup
+
+`/beta/` collects beta testers with a custom form that posts directly to the
+MailerLite embedded form **BulaBus beta signup** (double opt-in). Confirmed
+subscribers land in the **Beta testers** group with the custom field
+`platform` set to `iPhone` or `Android`. The form endpoint is in the page's
+`SUBSCRIBE_URL`; no secret is involved. The page is linked from `/app/` and
+the homepage's join section.
