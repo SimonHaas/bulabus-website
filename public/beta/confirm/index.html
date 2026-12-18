@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f0">
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="Confirm your email for the BulaBus beta.">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <title>Confirm your email · BulaBus beta</title>
+    <style>
+      .beta-page { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; }
+      .beta-main { width: min(100% - 40px, 520px); margin: auto; padding: 60px 0 90px; text-align: center; }
+      .beta-mark { width: 62px; height: 62px; margin: 0 auto 26px; border-radius: 19px; box-shadow: 0 10px 26px #12292719; }
+      .beta-kicker { margin-bottom: 15px; color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+      .beta-main h1 { margin: 0 auto 16px; font-size: clamp(34px, 7vw, 52px); line-height: 1.05; }
+      .beta-main h1 em { color: var(--green); font-style: normal; }
+      .beta-text { max-width: 420px; margin: 0 auto 28px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+      .beta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+      .beta-actions [hidden] { display: none; }
+      .beta-actions button { border: 0; cursor: pointer; font: inherit; }
+      .beta-actions button[disabled] { opacity: .6; cursor: progress; }
+      .beta-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-top: 30px; }
+      .beta-links a { color: var(--green); font-size: 11px; font-weight: 700; }
+      .beta-footer { min-height: 75px; display: flex; align-items: center; justify-content: center; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+      .beta-footer span { padding: 0 4px; color: var(--coral); }
+    </style>
+  </head>
+  <body class="beta-page">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="BulaBus home">
+        <img src="/assets/brand-mark.svg" alt="" width="42" height="42">
+        <span class="brand-copy"><strong>BULA BUS</strong><small>FIJI, ON THE MOVE</small></span>
+      </a>
+    </header>
+    <main class="beta-main" aria-live="polite">
+      <img class="beta-mark" src="/assets/brand-mark.svg" alt="" width="62" height="62">
+      <p class="beta-kicker" id="kicker">BulaBus beta</p>
+      <h1 id="title">Confirming<br><em>your email…</em></h1>
+      <p class="beta-text" id="text">Just a moment.</p>
+      <div class="beta-actions">
+        <button class="button button-dark" type="button" id="retry" hidden>Try again</button>
+        <a class="button button-dark" href="/beta/" id="again" hidden>Sign up again <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="beta-links">
+        <a href="/map/">See live buses on the map <span aria-hidden="true">→</span></a>
+        <a href="https://t.me/BulaBusBot">Use BulaBus on Telegram today <span aria-hidden="true">→</span></a>
+      </div>
+    </main>
+    <footer class="beta-footer">Made with <span aria-label="love">♥</span> in Fiji</footer>
+    <script>
+      const ENDPOINT = 'https://odbookbmoyjarmmwwhwk.supabase.co/functions/v1/beta-signup';
+      // Read the token once, then take it out of the address bar and history.
+      const token = new URLSearchParams(location.search).get('token');
+      if (token) history.replaceState(null, '', location.pathname);
+      const kicker = document.getElementById('kicker');
+      const title = document.getElementById('title');
+      const text = document.getElementById('text');
+      const show = (k, t, p) => { kicker.textContent = k; title.innerHTML = t; text.textContent = p; };
+      const call = async (action) => {
+        const response = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, token }) });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'server_error');
+        return result.status;
+      };
+      const retry = document.getElementById('retry');
+      const again = document.getElementById('again');
+
+      async function confirmEmail() {
+        retry.hidden = true;
+        retry.disabled = true;
+        try {
+          const status = token ? await call('confirm') : 'invalid';
+          if (status === 'confirmed' || status === 'already_confirmed') {
+            show('You’re in', 'Vinaka!<br><em>You’re confirmed.</em>', 'Your spot in the BulaBus beta is confirmed. We’ll email your invite as soon as the next beta build is ready.');
+          } else if (status === 'expired') {
+            show('Link expired', 'This link has<br><em>expired.</em>', 'Confirmation links work for 7 days. Sign up again and we’ll send you a fresh one.');
+            again.hidden = false;
+          } else {
+            show('Link not valid', 'We couldn’t find<br><em>this link.</em>', 'It may have been replaced by a newer email. Use the link in the most recent email from BulaBus, or sign up again.');
+            again.hidden = false;
+          }
+        } catch {
+          show('Something went wrong', 'We couldn’t<br><em>confirm yet.</em>', 'Check your connection and try again.');
+          retry.hidden = false;
+        } finally {
+          retry.disabled = false;
+        }
+      }
+      retry.addEventListener('click', confirmEmail);
+      confirmEmail();
+    </script>
+  </body>
+</html>

@@ -38,9 +38,9 @@ Then open `http://localhost:8080`, `http://localhost:8080/app/` or `http://local
 
 ## Beta signup
 
-`/beta/` collects beta testers with a custom form that posts directly to the
-MailerLite embedded form **BulaBus beta signup** (double opt-in). Confirmed
-subscribers land in the **Beta testers** group with the custom field
-`platform` set to `iPhone` or `Android`. The form endpoint is in the page's
-`SUBSCRIBE_URL`; no secret is involved. The page is linked from `/app/` and
-the homepage's join section.
+`/beta/` collects beta testers. The form posts to the Supabase Edge Function
+`beta-signup` (repository `bulabus-email`), which stores the signup in the
+private table `beta_signups` and sends a double opt-in email through Resend.
+The email links open `/beta/confirm/` and `/beta/unsubscribe/`, which post the
+token back to the same function. No secret is involved on the website. The
+page is linked from `/app/` and the homepage's join section.

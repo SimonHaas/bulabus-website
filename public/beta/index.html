@@ -30,6 +30,7 @@
       .platforms input:focus-visible + label { outline: 2px solid var(--green); outline-offset: 2px; }
       .beta-form button { width: 100%; justify-content: center; border: 0; cursor: pointer; font: inherit; }
       .beta-form button[disabled] { opacity: .6; cursor: progress; }
+      .beta-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
       .beta-fineprint { margin: 0; color: var(--muted); font-size: 10.5px; line-height: 1.6; }
       .beta-message { min-height: 1em; margin: 0; font-size: 12px; line-height: 1.5; }
       .beta-message.error { color: #b5452c; }
@@ -76,9 +77,10 @@
             <label for="platform-android">Android<span>Invite via Google Play</span></label>
           </div>
         </fieldset>
+        <div class="beta-trap" aria-hidden="true"><label for="beta-website">Website</label><input id="beta-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <button class="button button-dark" type="submit" id="beta-submit">Join the beta <span aria-hidden="true">→</span></button>
         <p class="beta-message" id="beta-message" role="status" aria-live="polite"></p>
-        <p class="beta-fineprint">We’ll email you to confirm your address, then send your invite and the occasional beta update. No spam, and you can unsubscribe any time. Signups are handled by our email provider, MailerLite.</p>
+        <p class="beta-fineprint">We’ll email you to confirm your address, then send your invite and the occasional beta update. No spam, and you can unsubscribe any time. Your details stay with BulaBus and are only used for the beta. Unconfirmed signups are deleted after 30 days.</p>
       </form>
 
       <div class="beta-done" id="beta-done" tabindex="-1">
@@ -93,8 +95,9 @@
     </main>
     <footer class="beta-footer">Made with <span aria-label="love">♥</span> in Fiji</footer>
     <script>
-      // MailerLite embedded form "BulaBus beta signup" (double opt-in, group "Beta testers").
-      const SUBSCRIBE_URL = 'https://assets.mailerlite.com/jsonp/2867236/forms/206804262168037272/subscribe';
+      // Supabase Edge Function beta-signup (repository bulabus-email): stores the signup and
+      // sends the double opt-in email through Resend.
+      const SIGNUP_URL = 'https://odbookbmoyjarmmwwhwk.supabase.co/functions/v1/beta-signup';
 
       const page = document.body;
       const form = document.getElementById('beta-form');
@@ -132,21 +135,21 @@
           return;
         }
 
-        const body = new FormData();
-        body.append('fields[email]', email);
-        if (form.name.value.trim()) body.append('fields[name]', form.name.value.trim());
-        body.append('fields[platform]', platform);
-        body.append('ml-submit', '1');
-        body.append('anticsrf', 'true');
+        const body = JSON.stringify({
+          action: 'signup',
+          email,
+          name: form.name.value.trim() || null,
+          platform,
+          website: form.website.value,
+        });
 
         submit.disabled = true;
         message.textContent = 'Signing you up…';
         try {
-          const response = await fetch(SUBSCRIBE_URL, { method: 'POST', body });
+          const response = await fetch(SIGNUP_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
           const result = await response.json().catch(() => ({}));
-          if (!response.ok || result.success === false) {
-            const badEmail = result.errors && result.errors.fields && result.errors.fields.includes('email');
-            throw new Error(badEmail ? 'That email address doesn’t look right. Please check it and try again.' : 'Something went wrong. Please try again in a moment.');
+          if (!response.ok || !result.ok) {
+            throw new Error(result.error === 'invalid_email' ? 'That email address doesn’t look right. Please check it and try again.' : 'Something went wrong. Please try again in a moment.');
           }
           page.classList.add('is-done');
           done.focus();
