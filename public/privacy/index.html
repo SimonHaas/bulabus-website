@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f0">
+    <meta name="description" content="How the BulaBus app, website, Telegram bot and beta list handle your data.">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="canonical" href="https://bulabus.org.fj/privacy/">
+    <title>Privacy policy · BulaBus</title>
+    <style>
+      .legal-page { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; }
+      .legal { width: min(100% - 40px, 720px); margin: 0 auto; padding: 40px 0 90px; }
+      .legal-kicker { margin-bottom: 12px; color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+      .legal h1 { margin: 0 0 12px; font-size: clamp(34px, 7vw, 52px); line-height: 1.05; }
+      .legal-date { margin: 0 0 34px; color: var(--muted); font-size: 13px; }
+      .legal h2 { margin: 44px 0 12px; font-size: 22px; line-height: 1.25; }
+      .legal h3 { margin: 26px 0 8px; font-size: 16px; }
+      .legal p, .legal li { color: var(--ink); font-size: 15px; line-height: 1.7; }
+      .legal p { margin: 0 0 14px; }
+      .legal ul { margin: 0 0 16px; padding-left: 22px; }
+      .legal li { margin-bottom: 6px; }
+      .legal a { color: var(--green); font-weight: 700; }
+      .legal-summary { margin: 0 0 10px; padding: 22px 24px; border-radius: 18px; background: #fff; box-shadow: 0 10px 26px #1229270d; }
+      .legal-summary ul { margin: 0; }
+      .legal-table { width: 100%; margin: 6px 0 18px; border-collapse: collapse; font-size: 14px; }
+      .legal-table th, .legal-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.55; }
+      .legal-table th { color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+      .legal-footer { min-height: 75px; display: flex; align-items: center; justify-content: center; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+      .legal-footer span { padding: 0 4px; color: var(--coral); }
+      @media (max-width: 560px) { .legal-table, .legal-table tbody, .legal-table tr, .legal-table td { display: block; } .legal-table thead { display: none; } .legal-table tr { padding: 8px 0; border-bottom: 1px solid var(--line); } .legal-table td { padding: 2px 0; border: 0; } .legal-table td:first-child { font-weight: 700; } }
+    </style>
+  </head>
+  <body class="legal-page">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="BulaBus home">
+        <img src="/assets/brand-mark.svg" alt="" width="42" height="42">
+        <span class="brand-copy"><strong>BULA BUS</strong><small>FIJI, ON THE MOVE</small></span>
+      </a>
+    </header>
+
+    <main class="legal">
+      <p class="legal-kicker">BulaBus</p>
+      <h1>Privacy policy</h1>
+      <p class="legal-date">Last updated 19 December 2026</p>
+
+      <div class="legal-summary">
+        <p><strong>The short version</strong></p>
+        <ul>
+          <li>The BulaBus app works without an account. We never ask for your name, phone number or email in the app.</li>
+          <li>The app only shares your location when you start a bus ride, or when you choose always-on sharing. You can stop either at any time.</li>
+          <li>Shared locations carry a random ID, not your identity. We combine them from at least three riders into anonymous bus positions, and we delete the raw location points after 24 hours.</li>
+          <li>We don't sell your data, show ads or use advertising IDs.</li>
+        </ul>
+      </div>
+
+      <h2>1. Who we are</h2>
+      <p>BulaBus is a community project that shows where buses are in Fiji, using locations shared by riders. This policy covers the BulaBus app for iPhone and Android, the website at bulabus.org.fj, the BulaBus Telegram bot and map, and the beta tester email list. We are responsible for the data described here.</p>
+      <p>Questions or requests about your data: <a href="mailto:privacy@bulabus.org.fj">privacy@bulabus.org.fj</a>.</p>
+
+      <h2>2. The BulaBus app</h2>
+
+      <h3>Location, when you share it</h3>
+      <p>The app has two ways of sharing, and you choose which one:</p>
+      <ul>
+        <li><strong>Ride-only (the default).</strong> Nothing is shared until you tap that you're on a bus. During the ride, the app sends your location as you move. The ride ends when you end it, or on its own after 15 minutes without movement. This needs "while using the app" location permission.</li>
+        <li><strong>Always-on (only if you turn it on).</strong> The app shares your location in the background after you move about 100 metres, and pauses while you stay in one place. This needs "always" location permission, so the app keeps working when it's closed. You can switch back to ride-only in the app at any time.</li>
+      </ul>
+      <p>On Android, a notification shows whenever the app is sharing your location, in either mode.</p>
+      <p>Each location update contains: latitude and longitude, how accurate the reading is, the time it was taken, a random installation ID, and the ID of the current ride, if there is one. For each ride, we also store when it started, when you last moved and when and why it ended.</p>
+      <p><strong>The random installation ID</strong> is created on your phone the first time you share. It isn't linked to your name, phone number, Apple or Google account, or advertising ID. It lets us tell that several updates came from the same phone, which we need in order to follow a bus. Deleting the app deletes the ID; a new install gets a new one.</p>
+
+      <h3>What we do with it</h3>
+      <p>Every minute, our server looks for groups of at least three phones moving together like a bus and turns them into an estimated bus position, direction and speed. The app, website and Telegram bot show only these estimated bus positions, never an individual rider's location.</p>
+
+      <h3>How long we keep it</h3>
+      <ul>
+        <li>Raw location updates and ride records: deleted automatically 24 hours after we receive them.</li>
+        <li>Estimated bus positions: deleted automatically one day after they stop being current.</li>
+      </ul>
+
+      <h3>On your phone only</h3>
+      <p>The app keeps some settings on your device: your sharing choice, whether you've finished the introduction, your current ride and, for always-on sharing, where you last stopped, so it can pause while you stay put. The home-screen widget only shows your current ride. This data doesn't leave your phone except as described above, and deleting the app removes it.</p>
+
+      <h3>Crash and performance reports</h3>
+      <p>The app uses Expo Observe, a service of Expo (650 Industries, Inc., USA), to report crashes, errors and performance. Reports contain technical details such as the error and where in the app it happened, the app version, device model, operating system version and timings like how long the app took to start. They don't contain your location.</p>
+
+      <h3>The map</h3>
+      <p>Map images come from <a href="https://openfreemap.org/">OpenFreeMap</a>. To load them, your phone or browser connects to OpenFreeMap's servers, which see your IP address like any website you visit. We send them nothing else.</p>
+
+      <h3>What the app doesn't do</h3>
+      <p>No account, no contacts, no photos, no microphone, no advertising, no advertising IDs and no tracking across other apps or websites.</p>
+
+      <h2>3. The Telegram bot and Telegram map</h2>
+      <p>If you use the BulaBus bot in Telegram, it stores your Telegram user ID and chat ID, a random installation ID like the app's, your latest location, your current ride and whether you've paused sharing. This lets it follow your live location and answer "buses near me". Locations you share with the bot are handled like the app's: they go into the same 24-hour store and only count towards anonymous bus positions.</p>
+      <p>Send <strong>/forget</strong> to the bot to delete what it stores about you. Otherwise, we delete a user's record after 90 days without use. The bot never sees your phone number or contacts. Telegram itself handles your messages under <a href="https://telegram.org/privacy">Telegram's privacy policy</a>.</p>
+      <p>The BulaBus map inside Telegram loads Telegram's own web app script only when it's opened in Telegram.</p>
+
+      <h2>4. The website</h2>
+      <p>bulabus.org.fj has no cookies, no analytics and no advertising. It is hosted on GitHub Pages (GitHub, Inc., USA), whose servers log technical data such as IP addresses to deliver and secure the site; see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>. The live map on the website loads bus positions from our server and map images from OpenFreeMap.</p>
+
+      <h2>5. The beta tester list</h2>
+      <p>If you sign up to test the app, we store your email address, your name if you give one, and whether you use an iPhone or Android. We also store when you signed up, confirmed, were invited and unsubscribed, and when we last emailed you (to limit how often we can email). We use this only to confirm your address and send you beta invites and beta news.</p>
+      <ul>
+        <li>Unconfirmed signups are deleted after 30 days.</li>
+        <li>Every email has an unsubscribe link. When you unsubscribe, we keep your address marked as unsubscribed so we don't email you again. Write to us if you want it deleted completely.</li>
+        <li>Emails are sent through <a href="https://resend.com/legal/privacy-policy">Resend</a> (Resend, Inc., USA), from its servers in Ireland.</li>
+        <li>If you're an Android tester, the invite asks you to join our Google Group, which gives your Google account access to the test in Google Play. Your membership is handled by Google under <a href="https://policies.google.com/privacy">Google's privacy policy</a>, and you can leave the group at any time. Testing through TestFlight or Google Play is covered by Apple's and Google's policies.</li>
+      </ul>
+
+      <h2>6. Who else handles data</h2>
+      <p>We use these providers to run BulaBus. They process data for us, not for their own purposes, except where noted above.</p>
+      <table class="legal-table">
+        <thead><tr><th>Provider</th><th>What for</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>Supabase</td><td>Our database and server: shared locations, rides, bus positions, Telegram bot records, beta list</td><td>Sydney, Australia</td></tr>
+          <tr><td>Expo (650 Industries)</td><td>Crash and performance reports</td><td>USA</td></tr>
+          <tr><td>Resend</td><td>Sending beta emails</td><td>Ireland (company in the USA)</td></tr>
+          <tr><td>GitHub</td><td>Hosting the website</td><td>USA</td></tr>
+          <tr><td>OpenFreeMap</td><td>Map images</td><td>Worldwide servers</td></tr>
+          <tr><td>Telegram</td><td>The Telegram bot and map, if you use them</td><td>See Telegram's policy</td></tr>
+          <tr><td>Apple, Google</td><td>App distribution and beta testing</td><td>See their policies</td></tr>
+        </tbody>
+      </table>
+      <p>This means your data may be processed outside Fiji and outside your own country. Where data protection laws require it, we rely on our providers' standard safeguards for international transfers, such as the EU Standard Contractual Clauses. We don't sell or rent personal data, and we share it only with these providers, or where the law requires us to.</p>
+
+      <h2>7. Why we're allowed to use it</h2>
+      <p>If you're in a place with data protection law like the EU's GDPR, these are our legal bases:</p>
+      <ul>
+        <li><strong>Your consent</strong> for location sharing (given through the app's choice and your phone's permission) and for the beta list (given by confirming your email). You can withdraw it at any time; this doesn't affect what happened before.</li>
+        <li><strong>Our legitimate interest</strong> in keeping the app and website working and secure, for crash reports and server logs.</li>
+        <li><strong>Providing the service you asked for</strong>, for the Telegram bot.</li>
+      </ul>
+
+      <h2>8. Your choices and rights</h2>
+      <ul>
+        <li><strong>Stop sharing:</strong> end the ride, switch from always-on back to ride-only, or turn off location for BulaBus in your phone's settings. The app keeps working as a map without your location.</li>
+        <li><strong>Delete:</strong> deleting the app removes its data and the random ID from your phone. Location data on our server is deleted within 24 hours anyway. In Telegram, use /forget. For the beta list, unsubscribe or write to us.</li>
+        <li><strong>Your rights:</strong> depending on where you live, you can ask to see, correct, delete or get a copy of your data, object to or limit how we use it, and complain to a data protection authority.</li>
+      </ul>
+      <p>Because shared locations are tied only to a random ID on your phone, we can't find it from your name or email address, and we can't connect it to you. It's deleted within 24 hours in any case.</p>
+
+      <h2>9. Children</h2>
+      <p>BulaBus is a general transport app and isn't aimed at children. We don't knowingly collect data from children under 13. A parent or guardian who believes a child has joined the beta list can write to us, and we'll delete the address.</p>
+
+      <h2>10. Security</h2>
+      <p>Data travels encrypted (HTTPS). Our database only lets the app add location updates and read anonymous bus positions; it can't read back anyone's location. The Telegram bot records and the beta list can only be read by our server. Confirmation links are stored as one-way hashes.</p>
+
+      <h2>11. Changes</h2>
+      <p>If we change how BulaBus handles data, we'll update this page and the date at the top. If the change is significant, we'll also say so in the app or by email to the beta list.</p>
+
+      <h2>12. Contact</h2>
+      <p>Write to <a href="mailto:privacy@bulabus.org.fj">privacy@bulabus.org.fj</a> with any question or request about your data.</p>
+    </main>
+
+    <footer class="legal-footer">Made with <span aria-label="love">♥</span> in Fiji</footer>
+  </body>
+</html>
